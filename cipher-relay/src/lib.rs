@@ -33,8 +33,8 @@ use tokio::sync::{Notify, RwLock};
 
 pub mod build_info;
 pub mod discovery;
-pub mod onion;
 pub mod hyperswarm;
+pub mod onion;
 pub mod security;
 mod signal;
 

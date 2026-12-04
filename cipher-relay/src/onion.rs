@@ -76,8 +76,8 @@ impl OnionKeypair {
         hk.expand(ONION_HKDF_INFO, &mut key)
             .map_err(|_| "hkdf expand failed".to_string())?;
 
-        let cipher = Aes256Gcm::new_from_slice(&key)
-            .map_err(|e| format!("aes key init failed: {e}"))?;
+        let cipher =
+            Aes256Gcm::new_from_slice(&key).map_err(|e| format!("aes key init failed: {e}"))?;
         let plaintext = cipher
             .decrypt(Nonce::from_slice(&nonce_bytes), ct.as_ref())
             .map_err(|_| "onion decryption failed".to_string())?;
@@ -121,9 +121,7 @@ pub async fn forward_onion_hop(
 ) -> Result<Vec<u8>, (u16, String)> {
     let packet: OnionPacket = serde_json::from_slice(body_bytes)
         .map_err(|e| (400, format!("invalid onion packet: {e}")))?;
-    let hop = keypair
-        .decrypt_layer(&packet)
-        .map_err(|e| (400, e))?;
+    let hop = keypair.decrypt_layer(&packet).map_err(|e| (400, e))?;
 
     if !is_allowed_onion_target(&hop.next_hop) {
         return Err((403, "disallowed onion next_hop target".into()));
@@ -154,10 +152,7 @@ pub async fn forward_onion_hop(
         .map_err(|e| (502, format!("onion read response failed: {e}")))?;
 
     if status >= 400 {
-        return Err((
-            status,
-            String::from_utf8_lossy(&resp_bytes).to_string(),
-        ));
+        return Err((status, String::from_utf8_lossy(&resp_bytes).to_string()));
     }
 
     Ok(resp_bytes.to_vec())
