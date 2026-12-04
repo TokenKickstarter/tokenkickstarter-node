@@ -61,3 +61,9 @@ futures-util = "0.3"
 # Client for RPC Proxy
 reqwest = { version = "0.11", default-features = false, features = ["rustls-tls", "json"] }
 cipher-hybrid = { path = "../cipher-hybrid" }
+
+# 2-hop oblivious onion routing (X25519 + HKDF-SHA256 + AES-256-GCM)
+x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+aes-gcm = "0.10"
+hkdf = "0.12"
+rand = "0.8"

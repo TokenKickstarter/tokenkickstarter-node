@@ -33,6 +33,7 @@ use tokio::sync::{Notify, RwLock};
 
 pub mod build_info;
 pub mod discovery;
+pub mod onion;
 pub mod hyperswarm;
 pub mod security;
 mod signal;
@@ -693,6 +694,7 @@ struct RelayHttpContext {
     trust_cache: Arc<security::OnChainTrustCache>,
     require_client_sig: bool,
     pow_bits: u32,
+    onion_key: Arc<onion::OnionKeypair>,
 }
 
 #[derive(Clone, Default)]
@@ -884,6 +886,7 @@ async fn handle_request(
         trust_cache,
         require_client_sig,
         pow_bits,
+        onion_key,
     } = ctx.clone();
     let mesh_push = MeshPushContext::from_relay_ctx(&ctx);
     let forward_store_hdrs = StoreForwardHeaders::from_headers(&auth_headers);
@@ -891,6 +894,31 @@ async fn handle_request(
     // Route by path
     let response = match path.as_str() {
         "/health" => serde_json::to_vec(&serde_json::json!({"status": "ok"})).unwrap_or_default(),
+        "/onion" => {
+            match onion::forward_onion_hop(&onion_key, &body_bytes, &http_client).await {
+                Ok(resp_bytes) => {
+                    return Ok(cors_headers(
+                        Response::builder()
+                            .status(StatusCode::OK)
+                            .header("Content-Type", "application/json")
+                            .body(Full::new(Bytes::from(resp_bytes)))
+                            .unwrap(),
+                    ));
+                }
+                Err((code, msg)) => {
+                    let st = StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_GATEWAY);
+                    let err_json = serde_json::to_vec(&serde_json::json!({"error": msg}))
+                        .unwrap_or_default();
+                    return Ok(cors_headers(
+                        Response::builder()
+                            .status(st)
+                            .header("Content-Type", "application/json")
+                            .body(Full::new(Bytes::from(err_json)))
+                            .unwrap(),
+                    ));
+                }
+            }
+        }
         "/signal/push" => {
             if !authorize_federated_push(
                 remote_addr,
@@ -1332,7 +1360,14 @@ async fn handle_request(
                 &discovery_cache,
             )
             .await;
-            serde_json::to_vec(&disc).unwrap_or_default()
+            let mut val = serde_json::to_value(&disc).unwrap_or_default();
+            if let Some(obj) = val.as_object_mut() {
+                obj.insert(
+                    "onion_pubkey".to_string(),
+                    serde_json::Value::String(onion_key.public_hex()),
+                );
+            }
+            serde_json::to_vec(&val).unwrap_or_default()
         }
         "/version" => {
             if let Some(info) = build_info {
@@ -1345,7 +1380,7 @@ async fn handle_request(
         _ => {
             serde_json::to_vec(&serde_json::json!({
                 "error": "Unknown endpoint",
-                "endpoints": ["/relay", "/store", "/store/batch", "/fetch", "/ack", "/register", "/signal/push", "/ws", "/stats", "/hybrid/stats", "/discovery", "/version", "/health"]
+                "endpoints": ["/relay", "/store", "/store/batch", "/fetch", "/ack", "/register", "/signal/push", "/onion", "/ws", "/stats", "/hybrid/stats", "/discovery", "/version", "/health"]
             })).unwrap_or_default()
         }
     };
@@ -2096,6 +2131,7 @@ pub async fn run_relay_server_with(
         trust_cache,
         require_client_sig,
         pow_bits,
+        onion_key: Arc::new(onion::OnionKeypair::from_env_or_random()),
     };
 
     serve_relay_http_listener(listener, ctx).await;
@@ -2252,6 +2288,7 @@ mod tests {
             trust_cache: Arc::new(security::OnChainTrustCache::new()),
             require_client_sig: true,
             pow_bits: 8,
+            onion_key: Arc::new(onion::OnionKeypair::from_env_or_random()),
         };
         let relay_task = tokio::spawn(async move {
             serve_relay_http_listener(relay_listener, ctx).await;

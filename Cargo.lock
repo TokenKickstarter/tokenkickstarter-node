@@ -1184,6 +1184,7 @@ dependencies = [
 name = "cipher-relay"
 version = "0.1.15"
 dependencies = [
+ "aes-gcm",
  "base64 0.22.1",
  "bincode",
  "blake2 0.10.6",
@@ -1194,6 +1195,7 @@ dependencies = [
  "futures",
  "futures-util",
  "hex",
+ "hkdf",
  "http-body-util",
  "hyper 1.8.1",
  "hyper-tungstenite",
@@ -1201,6 +1203,7 @@ dependencies = [
  "k256",
  "libp2p",
  "log",
+ "rand 0.8.6",
  "reqwest",
  "serde",
  "serde_json",
@@ -1209,6 +1212,7 @@ dependencies = [
  "tokio",
  "twox-hash",
  "uuid",
+ "x25519-dalek",
 ]
 
 [[package]]

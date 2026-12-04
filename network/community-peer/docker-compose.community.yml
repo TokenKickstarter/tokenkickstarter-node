@@ -1,0 +1,54 @@
+# Community TKS + Cipher Peer Node (L1 + HyperSwarm + Relay + Embedded WS Signal)
+# Run: cp .env.community.example .env && docker compose -f docker-compose.community.yml up -d
+
+services:
+  tks-peer:
+    image: ${TKS_NODE_IMAGE:-ghcr.io/tokenkickstarter/tks-chain-node:v0.1.29}
+    container_name: tks-cipher-peer
+    restart: unless-stopped
+    user: "10010:10010"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    cpus: "4.0"
+    ports:
+      # Public P2P ports (open on firewall for decentralized mesh)
+      - "30333:30333"
+      - "4001:4001"
+      # Localhost-only HTTP/WS/RPC (put Nginx/Caddy HTTPS reverse proxy in front)
+      - "127.0.0.1:9944:9944"
+      - "127.0.0.1:4002:4002"
+      - "127.0.0.1:4003:4003"
+      - "127.0.0.1:4010:4010"
+    environment:
+      CIPHER_BIND_ADDR: "0.0.0.0"
+      CIPHER_PUBLIC_RELAY_URL: ${CIPHER_PUBLIC_RELAY_URL:?Set CIPHER_PUBLIC_RELAY_URL=https://relay.yourdomain.com}
+      CIPHER_PUBLIC_SIGNAL_WS: ${CIPHER_PUBLIC_SIGNAL_WS:?Set CIPHER_PUBLIC_SIGNAL_WS=wss://signal.yourdomain.com/ws}
+      CIPHER_REQUIRE_CLIENT_SIG: "1"
+      CIPHER_POW_BITS: "18"
+      CIPHER_RATE_LIMIT_PER_MIN: "1200"
+    volumes:
+      - tks-peer-data:/data
+      - ./chainspec-raw.json:/chainspec.json:ro
+    command:
+      - --chain=/chainspec.json
+      - --base-path=/data
+      - --name=${NODE_NAME:-TKS-Community-Peer}
+      - --rpc-port=9944
+      - --rpc-methods=Safe
+      - --listen-addr=/ip4/0.0.0.0/tcp/30333
+      - --bootnodes=${TKS_BOOTNODE:-/ip4/144.91.122.247/tcp/30333/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88}
+      - --enable-cipher-relay
+      - --cipher-relay-port=4002
+      - --enable-cipher-hyperswarm
+      - --cipher-hyperswarm-port=4001
+      - --cipher-signal-port=4003
+      - --enable-cipher-shard-executor
+      - --cipher-shard-port=4010
+      - --in-peers=32
+      - --out-peers=32
+
+volumes:
+  tks-peer-data:
