@@ -8,10 +8,10 @@ version: '3.8'
 #    Server 2 (EU):   docker compose up -d tks-seed-2
 #    Server 3 (Asia): docker compose up -d tks-seed-3
 #
-#  DNS Setup (set A records for each server's IP):
-#    Server 1: seed.tokenkickstarter.com, seed.tokenkickstarter.ink
-#    Server 2: seed.tkstoken.com, seed.tokenkickstarter.xyz
-#    Server 3: seed.tksscan.com, seed.tokenkickstarter.pw
+#  DNS Setup (currently all 3 active seeds point to 144.91.122.247
+#  behind Cloudflare orange-cloud proxy, serving WSS on port 443;
+#  raw TCP P2P is served directly on 144.91.122.247:30333):
+#    seed.tokenkickstarter.com, seed.tkstoken.com, seed.tksscan.com
 # ============================================================
 
 services:
@@ -50,8 +50,8 @@ services:
     labels:
       - "traefik.enable=false"
       - "tks.role=bootnode"
-      - "tks.dns=seed.tokenkickstarter.com,seed.tokenkickstarter.ink"
-      - "tks.peer_id=12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C"
+      - "tks.dns=seed.tokenkickstarter.com"
+      - "tks.peer_id=12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88"
 
   # ── Server 2: seed.tkstoken.com ──────────────────────────
   tks-seed-2:
@@ -86,8 +86,8 @@ services:
       start_period: 30s
     labels:
       - "tks.role=bootnode"
-      - "tks.dns=seed.tkstoken.com,seed.tokenkickstarter.xyz"
-      - "tks.peer_id=12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR"
+      - "tks.dns=seed.tkstoken.com"
+      - "tks.peer_id=12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88"
 
   # ── Server 3: seed.tksscan.com ───────────────────────────
   tks-seed-3:
@@ -122,8 +122,8 @@ services:
       start_period: 30s
     labels:
       - "tks.role=bootnode"
-      - "tks.dns=seed.tksscan.com,seed.tokenkickstarter.pw"
-      - "tks.peer_id=12D3KooWDJwaet3SPVZDv7cC8Aq22BXwNC7kEzBNARSebsR2obn8"
+      - "tks.dns=seed.tksscan.com"
+      - "tks.peer_id=12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88"
 
 volumes:
   tks-seed-1-data:

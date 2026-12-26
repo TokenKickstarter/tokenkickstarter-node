@@ -20,14 +20,16 @@ Validators in TKS participate in block production (Aura) and block finalization 
 
 ```bash
 ./target/release/tks-chain-node \
-  --chain network/tks-testnet-spec-raw.json \
+  --chain network/tks-network-spec-raw.json \
   --base-path ~/.tks/validator \
   --validator \
   --name "MyValidator" \
   --rpc-external \
   --rpc-cors=all \
-  --bootnodes "/dns/seed.tokenkickstarter.com/tcp/30333/p2p/12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C" \
-  --bootnodes "/dns/seed.tkstoken.com/tcp/30333/p2p/12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR"
+  --bootnodes "/ip4/144.91.122.247/tcp/30333/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tokenkickstarter.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tkstoken.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88"
 ```
 
 Or use the convenience script:

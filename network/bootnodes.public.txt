@@ -1,3 +1,8 @@
 # Public P2P bootnodes for TKS mainnet (fullnode). One entry per line.
 # Used by Docker `--bootnodes /bootnodes.txt` and published in tks-network-spec-raw.json.
-/ip4/144.91.122.247/tcp/30333/p2p/12D3KooWHBh2KuhrXaFcC6t7mEkHhekmphkLD3fmiUbyb5WPojNW
+# Direct TCP (port 30333; no Cloudflare proxy required):
+/ip4/144.91.122.247/tcp/30333/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88
+# WSS via Cloudflare proxy (port 443):
+/dns/seed.tokenkickstarter.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88
+/dns/seed.tkstoken.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88
+/dns/seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88

@@ -22,7 +22,7 @@ echo "============================================"
 echo "  TKS Network Bootnode"
 echo "  Chain:    TKS Testnet"
 echo "  Data:     $DATA_DIR"
-echo "  Peer ID:  12D3KooWNaz3nEXYRCWJUtEFXrpo2DpiuM1XuRuZ9HsKR2GDh9tT"
+echo "  Peer ID:  $([ -f "$NODE_KEY" ] && "$BINARY" key inspect-node-key --file "$NODE_KEY" 2>/dev/null || echo '12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88 (live bootnode)')"
 echo "============================================"
 echo ""
 

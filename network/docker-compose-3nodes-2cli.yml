@@ -66,6 +66,7 @@ services:
       - "127.0.0.1:4010:4010"
       - "127.0.0.1:4003:4003"
       - "${TKS_P2P_BIND_IP:-127.0.0.1}:30333:30333"
+      - "${TKS_P2P_BIND_IP:-127.0.0.1}:30334:30334"
       - "${TKS_P2P_BIND_IP:-127.0.0.1}:4001:4001"
     environment:
       CIPHER_BIND_ADDR: "0.0.0.0"
@@ -100,6 +101,10 @@ services:
       - TKS-Fullnode
       - --node-key-file
       - /node-key
+      - --state-pruning
+      - archive
+      - --blocks-pruning
+      - archive
       - --rpc-port
       - "9944"
       - --rpc-external
@@ -127,6 +132,8 @@ services:
       - "32"
       - --listen-addr
       - /ip4/0.0.0.0/tcp/30333
+      - --listen-addr
+      - /ip4/0.0.0.0/tcp/30334/ws
       - --allow-private-ip
       - --discover-local
       - --pool-limit

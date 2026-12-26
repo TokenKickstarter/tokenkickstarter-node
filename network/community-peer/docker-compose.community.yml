@@ -39,6 +39,7 @@ services:
       - --rpc-port=9944
       - --rpc-methods=Safe
       - --listen-addr=/ip4/0.0.0.0/tcp/30333
+      # Direct TCP bootnode (WSS alternatives behind Cloudflare proxy: /dns/seed.tokenkickstarter.com|seed.tkstoken.com|seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88)
       - --bootnodes=${TKS_BOOTNODE:-/ip4/144.91.122.247/tcp/30333/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88}
       - --enable-cipher-relay
       - --cipher-relay-port=4002

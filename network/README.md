@@ -3,17 +3,15 @@
 ## Architecture
 
 ```
-                     DNS Layer (no single IP)
-    ┌──────────────────────────────────────────────────────┐
-    │  seed.tokenkickstarter.com  →  Server 1 (US)        │
-    │  seed.tokenkickstarter.ink  →  Server 1 (US)        │
-    │  seed.tkstoken.com          →  Server 2 (EU)        │
-    │  seed.tokenkickstarter.xyz  →  Server 2 (EU)        │
-    │  seed.tksscan.com           →  Server 3 (Asia)      │
-    │  seed.tokenkickstarter.pw   →  Server 3 (Asia)      │
-    └──────────────────────────────────────────────────────┘
+                     Public Bootnode & WSS Seeds
+    ┌───────────────────────────────────────────────────────────┐
+    │  Direct TCP 30333:  144.91.122.247                        │
+    │  WSS 443 (CF):      seed.tokenkickstarter.com             │
+    │                     seed.tkstoken.com                     │
+    │                     seed.tksscan.com                      │
+    └───────────────────────────────────────────────────────────┘
                               │
-                   P2P (port 30333)
+                  P2P (TCP 30333 / WSS 443)
               ┌───────────────┼───────────────┐
          ┌────▼────┐    ┌─────▼────┐    ┌─────▼────┐
          │ Node A  │    │  Node B  │    │  Node C  │
@@ -38,16 +36,16 @@
 | RPC Port | `9944` |
 | SS58 Prefix | `42` |
 
-### DNS Seeds
+### Live Bootnodes & WSS Seeds
 
-| Domain | Server | Peer ID |
-|--------|--------|---------|
-| `seed.tokenkickstarter.com` | US | `12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C` |
-| `seed.tokenkickstarter.ink` | US | `12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C` |
-| `seed.tkstoken.com` | EU | `12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR` |
-| `seed.tokenkickstarter.xyz` | EU | `12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR` |
-| `seed.tksscan.com` | Asia | `12D3KooWDJwaet3SPVZDv7cC8Aq22BXwNC7kEzBNARSebsR2obn8` |
-| `seed.tokenkickstarter.pw` | Asia | `12D3KooWDJwaet3SPVZDv7cC8Aq22BXwNC7kEzBNARSebsR2obn8` |
+| Endpoint | Transport | Peer ID |
+|----------|-----------|---------|
+| `144.91.122.247:30333` | Direct TCP | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tkstoken.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tksscan.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+
+> Raw TCP `/dns/seed.<domain>/tcp/30333/p2p/...` only works if a seed record is set to **DNS only (grey cloud)** in Cloudflare. With orange-cloud Proxy enabled, use `/tcp/443/wss/`.
 
 ---
 
@@ -66,10 +64,11 @@ Double-click `start-node.bat`
 ### Manual
 ```bash
 ./tks-chain-node \
-  --chain tks-testnet-spec-raw.json \
-  --bootnodes "/dns/seed.tokenkickstarter.com/tcp/30333/p2p/12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C" \
-  --bootnodes "/dns/seed.tkstoken.com/tcp/30333/p2p/12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR" \
-  --bootnodes "/dns/seed.tksscan.com/tcp/30333/p2p/12D3KooWDJwaet3SPVZDv7cC8Aq22BXwNC7kEzBNARSebsR2obn8" \
+  --chain tks-network-spec-raw.json \
+  --bootnodes "/ip4/144.91.122.247/tcp/30333/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tokenkickstarter.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tkstoken.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
   --base-path ~/.tks/data \
   --rpc-external --rpc-cors all
 ```
@@ -198,8 +197,9 @@ curl -s http://127.0.0.1:4002/stats
 
 ```bash
 # Node not finding peers
-nc -zv seed.tokenkickstarter.com 30333   # test P2P port
-dig seed.tokenkickstarter.com A +short   # test DNS
+nc -zv 144.91.122.247 30333                  # test direct P2P TCP port
+curl -sS https://seed.tokenkickstarter.com/   # test WSS seed proxy
+dig seed.tokenkickstarter.com A +short        # test DNS
 
 # Wrong genesis — must use exact same chainspec
 sha256sum tks-testnet-spec-raw.json   # compare with official

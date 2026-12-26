@@ -816,7 +816,7 @@ help|--help|-h)
   echo "    tks-cli sign 'Hello TKS'"
   echo "    tks-cli erc20-balance 0xTokenContract 0xHolder"
   echo "    tks-cli rpc eth_chainId '[]'"
-  echo "    TKS_RPC=http://seed.tokenkickstarter.com:9944 tks-cli status"
+  echo "    TKS_RPC=https://rpc.tokenkickstarter.com tks-cli status"
   echo ""
 
   echo -e "  ${DIM}Docs: network/RPC-CLI-REFERENCE.md${RESET}"

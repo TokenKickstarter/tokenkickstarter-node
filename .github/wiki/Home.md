@@ -72,13 +72,14 @@
 | Block Explorer | `https://scan.tokenkickstarter.com` |
 | Chain ID | `7779` |
 
-### DNS Bootnodes
+### Live Bootnodes & WSS Seeds
 
-| Domain | Region |
-|--------|--------|
-| `seed.tokenkickstarter.com` | US |
-| `seed.tkstoken.com` | EU |
-| `seed.tksscan.com` | Asia |
+| Endpoint | Transport |
+|----------|-----------|
+| `144.91.122.247:30333` | Direct TCP |
+| `seed.tokenkickstarter.com:443` | WSS (Cloudflare proxy) |
+| `seed.tkstoken.com:443` | WSS (Cloudflare proxy) |
+| `seed.tksscan.com:443` | WSS (Cloudflare proxy) |
 
 ---
 

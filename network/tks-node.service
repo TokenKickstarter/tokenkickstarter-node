@@ -10,8 +10,11 @@ User=tks
 Group=tks
 WorkingDirectory=/opt/tks
 ExecStart=/opt/tks/tks-chain-node \
-    --chain /opt/tks/tks-testnet-spec-raw.json \
-    --bootnodes /ip4/YOUR_SERVER_IP/tcp/30333/p2p/12D3KooWNaz3nEXYRCWJUtEFXrpo2DpiuM1XuRuZ9HsKR2GDh9tT \
+    --chain /opt/tks/tks-network-spec-raw.json \
+    --bootnodes /ip4/144.91.122.247/tcp/30333/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88 \
+    --bootnodes /dns/seed.tokenkickstarter.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88 \
+    --bootnodes /dns/seed.tkstoken.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88 \
+    --bootnodes /dns/seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88 \
     --base-path /var/lib/tks \
     --port 30333 \
     --rpc-port 9944 \

@@ -33,18 +33,16 @@
 
 ---
 
-## DNS Bootnodes
+## Bootnodes & WSS Seeds
 
-The network uses DNS-based bootnode resolution. No IP addresses need to be hardcoded — DNS updates automatically on server changes.
+Nodes can connect directly over TCP port `30333` or via WSS on port `443` (Cloudflare-proxied).
 
-| Domain | Region | Peer ID |
-|--------|--------|---------|
-| `seed.tokenkickstarter.com` | US | `12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C` |
-| `seed.tokenkickstarter.ink` | US | `12D3KooWEgkL3KD5NT7zHiXgRh61YV5c9vsgzfBzZHr2bWG5ga6C` |
-| `seed.tkstoken.com` | EU | `12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR` |
-| `seed.tokenkickstarter.xyz` | EU | `12D3KooWADUbEfUqDAnhFBYEVKcERnS2fW5Fy2JiJuRBisqrQ8nR` |
-| `seed.tksscan.com` | Asia | `12D3KooWDJwaet3SPVZDv7cC8Aq22BXwNC7kEzBNARSebsR2obn8` |
-| `seed.tokenkickstarter.pw` | Asia | `12D3KooWDJwaet3SPVZDv7cC8Aq22BXwNC7kEzBNARSebsR2obn8` |
+| Endpoint | Transport | Peer ID |
+|----------|-----------|---------|
+| `144.91.122.247:30333` | Direct TCP | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tkstoken.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tksscan.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 
 ---
 
@@ -63,9 +61,10 @@ The network uses DNS-based bootnode resolution. No IP addresses need to be hardc
 ```
                    DNS Layer (no single point of failure)
    ┌──────────────────────────────────────────────────────────┐
-   │  seed.tokenkickstarter.com  →  Server 1 (US)            │
-   │  seed.tkstoken.com          →  Server 2 (EU)            │
-   │  seed.tksscan.com           →  Server 3 (Asia)          │
+   │  Direct TCP 30333:  144.91.122.247                       │
+   │  WSS 443 (CF):      seed.tokenkickstarter.com            │
+   │                     seed.tkstoken.com                    │
+   │                     seed.tksscan.com                     │
    └──────────────────────────────────────────────────────────┘
                              │
                    P2P / libp2p (port 30333)
