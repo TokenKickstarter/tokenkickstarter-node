@@ -9,7 +9,7 @@ set -e
 
 BOOTNODE_IP="${1:-}"
 NODE_TYPE="${2:-fullnode}"   # bootnode | fullnode | validator
-VERSION="${VERSION:-v0.1.1}"
+VERSION="${VERSION:-v0.1.30}"
 PEER_ID="12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88"
 
 # ── Check root ───────────────────────────────────────────────

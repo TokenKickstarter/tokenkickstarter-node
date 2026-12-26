@@ -7,7 +7,7 @@
 
 set -e
 
-VERSION="v0.3.0"
+VERSION="v0.1.30"
 REPO="https://github.com/TokenKickstarter/tokenkickstarter-node/releases/download"
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
