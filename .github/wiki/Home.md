@@ -80,6 +80,9 @@
 | `seed.tokenkickstarter.com:443` | WSS (Cloudflare proxy) |
 | `seed.tkstoken.com:443` | WSS (Cloudflare proxy) |
 | `seed.tksscan.com:443` | WSS (Cloudflare proxy) |
+| `seed.tokenkickstarter.ink:443` | WSS (Cloudflare proxy) |
+| `seed.tokenkickstarter.xyz:443` | WSS (Cloudflare proxy) |
+| `seed.tokenkickstarter.pw:443` | WSS (Cloudflare proxy) |
 
 ---
 

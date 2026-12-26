@@ -15,7 +15,7 @@ echo ============================================
 echo   TKS Network Node (Windows)
 echo   Name:  %NODE_NAME%
 echo   Data:  %DATA_DIR%
-echo   Seeds: 1 TCP + 3 WSS bootnodes
+echo   Seeds: 1 TCP + 6 WSS bootnodes
 echo ============================================
 echo.
 
@@ -27,6 +27,9 @@ if not exist "%DATA_DIR%" mkdir "%DATA_DIR%"
   --bootnodes "/dns/seed.tokenkickstarter.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" ^
   --bootnodes "/dns/seed.tkstoken.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" ^
   --bootnodes "/dns/seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" ^
+  --bootnodes "/dns/seed.tokenkickstarter.ink/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" ^
+  --bootnodes "/dns/seed.tokenkickstarter.xyz/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" ^
+  --bootnodes "/dns/seed.tokenkickstarter.pw/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" ^
   --base-path "%DATA_DIR%" ^
   --port 30333 ^
   --rpc-port 9944 ^

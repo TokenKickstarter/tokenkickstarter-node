@@ -43,6 +43,9 @@ Nodes can connect directly over TCP port `30333` or via WSS on port `443` (Cloud
 | `seed.tokenkickstarter.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 | `seed.tkstoken.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 | `seed.tksscan.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.ink:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.xyz:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.pw:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 
 ---
 
@@ -65,6 +68,9 @@ Nodes can connect directly over TCP port `30333` or via WSS on port `443` (Cloud
    │  WSS 443 (CF):      seed.tokenkickstarter.com            │
    │                     seed.tkstoken.com                    │
    │                     seed.tksscan.com                     │
+   │                     seed.tokenkickstarter.ink            │
+   │                     seed.tokenkickstarter.xyz            │
+   │                     seed.tokenkickstarter.pw             │
    └──────────────────────────────────────────────────────────┘
                              │
                    P2P / libp2p (port 30333)

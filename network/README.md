@@ -9,6 +9,9 @@
     │  WSS 443 (CF):      seed.tokenkickstarter.com             │
     │                     seed.tkstoken.com                     │
     │                     seed.tksscan.com                      │
+    │                     seed.tokenkickstarter.ink             │
+    │                     seed.tokenkickstarter.xyz             │
+    │                     seed.tokenkickstarter.pw              │
     └───────────────────────────────────────────────────────────┘
                               │
                   P2P (TCP 30333 / WSS 443)
@@ -44,6 +47,9 @@
 | `seed.tokenkickstarter.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 | `seed.tkstoken.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 | `seed.tksscan.com:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.ink:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.xyz:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
+| `seed.tokenkickstarter.pw:443` | WSS (Cloudflare proxy) | `12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88` |
 
 > Raw TCP `/dns/seed.<domain>/tcp/30333/p2p/...` only works if a seed record is set to **DNS only (grey cloud)** in Cloudflare. With orange-cloud Proxy enabled, use `/tcp/443/wss/`.
 
@@ -69,6 +75,9 @@ Double-click `start-node.bat`
   --bootnodes "/dns/seed.tokenkickstarter.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
   --bootnodes "/dns/seed.tkstoken.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
   --bootnodes "/dns/seed.tksscan.com/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tokenkickstarter.ink/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tokenkickstarter.xyz/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
+  --bootnodes "/dns/seed.tokenkickstarter.pw/tcp/443/wss/p2p/12D3KooWJdK1KAe1BBjsGjgdc9vSWhibk63B8qXwpPFe5p5Saa88" \
   --base-path ~/.tks/data \
   --rpc-external --rpc-cors all
 ```
