@@ -15,6 +15,7 @@ mod multisig_pending_cmd;
 mod multisig_storage;
 mod multisig_sudo_cmd;
 mod multisig_sudo_set_code_cmd;
+mod multisig_sudo_validator_count_cmd;
 mod production_fund_cmd;
 mod rpc;
 mod rpc_public;

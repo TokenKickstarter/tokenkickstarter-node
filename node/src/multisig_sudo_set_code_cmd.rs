@@ -2,6 +2,7 @@
 
 use codec::Encode;
 use fp_account::AccountId20;
+use frame_support::dispatch::GetDispatchInfo;
 use frame_system::Call as SystemCall;
 use pallet_multisig::Call as MultisigCall;
 use pallet_sudo::Call as SudoCall;
@@ -95,40 +96,62 @@ impl MultisigSudoSetCodeCmd {
         });
         let call_bytes = inner.encode();
         let call_hash: [u8; 32] = blake2_256(&call_bytes);
-        // set_code can be heavy; allow large ref-time budget.
-        let max_weight = frame_support::weights::Weight::from_parts(2_000_000_000_000, 0);
+        // Compute weight including proof_size so pallet_multisig never fails MaxWeightTooLow.
+        let max_weight = inner
+            .get_dispatch_info()
+            .call_weight
+            .max(frame_support::weights::Weight::from_parts(
+                500_000_000_000,
+                500_000,
+            ))
+            .saturating_add(frame_support::weights::Weight::from_parts(
+                200_000_000,
+                100_000,
+            ));
 
         let other_for = |who: AccountId20| -> Vec<AccountId20> {
             signers.iter().copied().filter(|a| *a != who).collect()
         };
 
-        let nonce1 = fetch_account_nonce(&self.rpc_url, acc1)?;
-        let call1 = RuntimeCall::Multisig(MultisigCall::as_multi {
-            threshold: self.threshold,
-            other_signatories: other_for(acc1),
-            maybe_timepoint: None,
-            call: Box::new(inner.clone()),
-            max_weight,
-        });
-        submit(
-            &self.rpc_url,
-            &pair1,
-            acc1,
-            call1,
-            nonce1,
-            genesis_hash,
-            spec_version,
-            transaction_version,
-            "member1 as_multi set_code",
-        )?;
+        // Member 1: approve_as_multi (hash-only, skip if already pending on-chain).
+        let timepoint = if let Some(existing) =
+            crate::multisig_storage::fetch_multisig_state(&self.rpc_url, multisig_addr, &call_hash)?
+        {
+            println!(
+                "Found existing pending call at height={} index={} approvals={:?}",
+                existing.when.height, existing.when.index, existing.approvals
+            );
+            existing.when
+        } else {
+            let nonce1 = fetch_account_nonce(&self.rpc_url, acc1)?;
+            let call1 = RuntimeCall::Multisig(MultisigCall::approve_as_multi {
+                threshold: self.threshold,
+                other_signatories: other_for(acc1),
+                maybe_timepoint: None,
+                call_hash,
+                max_weight,
+            });
+            submit(
+                &self.rpc_url,
+                &pair1,
+                acc1,
+                call1,
+                nonce1,
+                genesis_hash,
+                spec_version,
+                transaction_version,
+                "member1 approve_as_multi set_code",
+            )?;
+            wait_for_multisig_timepoint(&self.rpc_url, multisig_addr, &call_hash, 90)?
+        };
 
-        let timepoint = wait_for_multisig_timepoint(&self.rpc_url, multisig_addr, &call_hash, 90)?;
+        // Member 2: as_multi with full call bytes (reaches threshold & actually executes set_code).
         let nonce2 = fetch_account_nonce(&self.rpc_url, acc2)?;
-        let call2 = RuntimeCall::Multisig(MultisigCall::approve_as_multi {
+        let call2 = RuntimeCall::Multisig(MultisigCall::as_multi {
             threshold: self.threshold,
             other_signatories: other_for(acc2),
             maybe_timepoint: Some(timepoint),
-            call_hash,
+            call: Box::new(inner),
             max_weight,
         });
         submit(
@@ -140,7 +163,7 @@ impl MultisigSudoSetCodeCmd {
             genesis_hash,
             spec_version,
             transaction_version,
-            "member2 approve_as_multi set_code",
+            "member2 as_multi set_code",
         )?;
 
         println!("Multisig sudo set_code submitted.");
@@ -186,7 +209,7 @@ fn submit(
         transaction_version,
     )
     .map_err(|e| sc_cli::Error::Application(e.into()))?;
-    let hex_ext = format!("0x{}", hex::encode(ext));
+    let hex_ext = format!("0x{}", hex::encode(&ext));
     let hash = rpc_call(url, "author_submitExtrinsic", serde_json::json!([hex_ext]))?;
     println!("{label}: {hash}");
     Ok(())

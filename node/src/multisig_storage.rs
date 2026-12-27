@@ -3,10 +3,16 @@
 use codec::{Decode, Encode};
 use fp_account::AccountId20;
 use pallet_multisig::Timepoint;
-use sp_core::hashing::{blake2_128, twox_128};
+use sp_core::hashing::{blake2_128, twox_128, twox_64};
 use tks_runtime::BlockNumber;
 
 use crate::shard_setup_cmd::rpc_call;
+
+fn twox_64_concat(data: &[u8]) -> Vec<u8> {
+    let mut out = twox_64(data).to_vec();
+    out.extend_from_slice(data);
+    out
+}
 
 fn blake2_128_concat(data: &[u8]) -> Vec<u8> {
     let mut out = blake2_128(data).to_vec();
@@ -25,7 +31,7 @@ pub struct MultisigState {
 pub fn multisigs_storage_key(multisig: AccountId20, call_hash: &[u8; 32]) -> Vec<u8> {
     let mut key = twox_128(b"Multisig").to_vec();
     key.extend_from_slice(&twox_128(b"Multisigs"));
-    key.extend_from_slice(&blake2_128_concat(&multisig.encode()));
+    key.extend_from_slice(&twox_64_concat(&multisig.encode()));
     key.extend_from_slice(&blake2_128_concat(call_hash));
     key
 }
@@ -33,7 +39,7 @@ pub fn multisigs_storage_key(multisig: AccountId20, call_hash: &[u8; 32]) -> Vec
 pub fn multisigs_prefix_key(multisig: AccountId20) -> Vec<u8> {
     let mut key = twox_128(b"Multisig").to_vec();
     key.extend_from_slice(&twox_128(b"Multisigs"));
-    key.extend_from_slice(&blake2_128_concat(&multisig.encode()));
+    key.extend_from_slice(&twox_64_concat(&multisig.encode()));
     key
 }
 

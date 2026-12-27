@@ -26,6 +26,7 @@ cipher-relay = { path = "../cipher-relay" }
 cipher-shard-executor = { path = "../cipher-shard-executor" }
 pallet-hyperswarm-anchor = { path = "../pallets/pallet-hyperswarm-anchor", default-features = false, features = ["std"] }
 pallet-multisig = { workspace = true, default-features = false, features = ["std"] }
+pallet-staking = { workspace = true, default-features = false, features = ["std"] }
 pallet-sudo = { workspace = true, default-features = false, features = ["std"] }
 pallet-shard-registry = { path = "../pallets/pallet-shard-registry", default-features = false, features = ["std"] }
 pallet-balances = { workspace = true, default-features = false, features = ["std"] }

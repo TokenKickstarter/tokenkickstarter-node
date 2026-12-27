@@ -12,6 +12,10 @@ pub enum ProductionCmd {
     MultisigSudoForceRotate(crate::multisig_sudo_cmd::MultisigSudoForceRotateCmd),
     /// Production: 2-of-3 multisig dispatches `sudo(system.set_code(wasm))`.
     MultisigSudoSetCode(crate::multisig_sudo_set_code_cmd::MultisigSudoSetCodeCmd),
+    /// Production: 2-of-3 multisig dispatches `sudo(staking.set_validator_count(count))`.
+    MultisigSudoSetValidatorCount(
+        crate::multisig_sudo_validator_count_cmd::MultisigSudoSetValidatorCountCmd,
+    ),
     /// List pending `Multisig` storage entries for an account (read-only RPC).
     MultisigListPending(crate::multisig_pending_cmd::MultisigListPendingCmd),
     /// Cancel stuck pending multisig calls (any one signer).
