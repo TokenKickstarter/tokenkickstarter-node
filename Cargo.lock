@@ -11116,6 +11116,7 @@ dependencies = [
  "pallet-hyperswarm-anchor",
  "pallet-multisig",
  "pallet-shard-registry",
+ "pallet-staking",
  "pallet-sudo",
  "pallet-transaction-payment",
  "pallet-transaction-payment-rpc",
