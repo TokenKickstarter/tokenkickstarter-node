@@ -3,7 +3,7 @@
 
 services:
   tks-peer:
-    image: ${TKS_NODE_IMAGE:-ghcr.io/tokenkickstarter/tks-chain-node:v0.1.30}
+    image: ${TKS_NODE_IMAGE:-ghcr.io/tokenkickstarter/tks-chain-node:v0.1.31}
     container_name: tks-cipher-peer
     restart: unless-stopped
     user: "10010:10010"

@@ -4,6 +4,33 @@ Professional changelog for [GitHub Releases](https://github.com/TokenKickstarter
 
 ---
 
+## v0.1.31
+
+**TKS L1 `spec_version 414` — Native EVM Staking (`0x0800`) + Session (`0x0801`) Precompiles, Adaptive Block Rewards, & Live WSS Seed Config** — enables MetaMask / `wagmi` native NPoS staking on Chain `7779`, cuts unbonding to 14 days, replaces flat `15 TKS/block` issuance with a spam-resistant adaptive curve (`0.0001 -> 2.0 TKS/block`), and updates all bootnode/seed scripts to match live infrastructure.
+
+### Runtime (`spec_version 413` → `414`, forkless upgrade)
+
+- **Staking Precompile (`0x0000000000000000000000000000000000000800`):**
+  - Writes: `bond`, `bondExtra`, `unbond`, `rebond`, `withdrawUnbonded()` (auto-reads on-chain `SlashingSpans`, including legacy `controller != stash` accounts), `validate`, `nominate`, `chill`, `setPayee`, `payoutStakers`.
+  - Reads: `minValidatorBond`, `minNominatorBond`, `bondingDuration`, `historyDepth`, `validatorCount`, `currentEra`, `activeEra`, `eraTotalStake`, `estimatedBlockReward`, `ledger`, `unlockingChunks`, `payee`, `validators`, `nominators`, `activeValidators`.
+- **Session Precompile (`0x0000000000000000000000000000000000000801`):**
+  - `setKeys(bytes,bytes)` (strict 64-byte Aura + GRANDPA check, rejects all-zero full or half keys, caps proof at 256 bytes), `purgeKeys()`, and `nextKeys(address)`.
+- **Security Hardening:**
+  - Enforces `msg.value == 0` on every call to both precompiles (prevents permanent fund locks).
+  - Rejects `STATICCALL` and `DELEGATECALL`/`CALLCODE` on all mutating calls; dispatches strictly as `RawOrigin::Signed(caller)`.
+  - Charges `ENTRY_BASE_GAS = 500` on every call to prevent free invalid-selector probing, bounds-checks all dynamic ABI reads, and emits Solidity `Error(string)` reverts.
+- **Economics & Unbonding:**
+  - `BondingDuration = 56` eras (14 days at 6h eras), `SlashDeferDuration = 52` eras (13 days, `< BondingDuration`), `HistoryDepth = 112` eras (28 days payout buffer).
+  - Adaptive `TksEraPayout`: `0.0001 -> 2.0 TKS/block` scaled linearly by `total_staked / total_issuance` up to `50%` staked (clamped above `50%`, max `~6.31%/yr` on 1B, `80%` stakers / `20%` treasury), implemented with `U256` overflow-safe integer math.
+
+### Tooling, Networking & Docs
+
+- Added Solidity/JSON ABIs (`network/abi/`), multi-page 6-hour `network/payout-keeper.mjs`, and rollout guide `network/STAKING-PRECOMPILE-UPGRADE.md`.
+- Updated live bootnode (`144.91.122.247:30333`) and Cloudflare-proxied WSS seeds (`seed.tokenkickstarter.{com,ink,xyz,pw}`, `seed.tkstoken.com`, `seed.tksscan.com` on `/tcp/443/wss/`) across operator scripts, Docker configs, and wiki docs.
+- Note: Automatic slashing remains inactive until `EquivocationReportSystem` + `pallet_offences` are wired in a future runtime upgrade.
+
+---
+
 ## v0.1.29
 
 **5-Layer Business-Standard Anti-Flood & Unlinkable Contact Mailbox Architecture** — protects public directory slots, separates unknown request mailboxes from unlinkable contact mailboxes, enforces sender Sybil resistance (ECDSA + on-chain trust cache / Hashcash PoW), and upgrades relay eviction and edge subnet limits.

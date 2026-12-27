@@ -1,0 +1,26 @@
+[
+  {
+    "type": "function",
+    "name": "setKeys",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "keys", "type": "bytes" },
+      { "name": "proof", "type": "bytes" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "purgeKeys",
+    "stateMutability": "nonpayable",
+    "inputs": [],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "nextKeys",
+    "stateMutability": "view",
+    "inputs": [{ "name": "account", "type": "address" }],
+    "outputs": [{ "name": "", "type": "bytes" }]
+  }
+]

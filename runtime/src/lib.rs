@@ -3,7 +3,7 @@
 //! The TokenKickstarter (TKS) Substrate runtime.
 //! - **Consensus**: NPoS (Aura block authoring + GRANDPA finality)
 //! - **Token**: TKS with 18 decimals, 1 billion total supply at genesis
-//! - **Staking**: 100K TKS validator bond, 50K TKS nominator bond
+//! - **Staking**: 100K TKS validator bond, 1K TKS nominator bond, 14-day unbonding
 //! - **Treasury**: Receives all tx fees + 20% of block rewards
 //! - **EVM**: Full Ethereum compatibility (MetaMask, Solidity, Web3)
 //! - **Custom pallet**: `pallet-name-registry` for @username registration
@@ -19,7 +19,12 @@ include!(concat!(env!("OUT_DIR"), "/wasm_binary.rs"));
 extern crate alloc;
 
 mod adaptive_gas_on_charge;
+mod precompile_abi;
 mod precompiles;
+mod session_precompile;
+mod staking_precompile;
+#[cfg(test)]
+mod precompile_tests;
 use adaptive_gas_on_charge::AdaptiveGasOnCharge;
 use precompiles::FrontierPrecompiles;
 
@@ -124,7 +129,9 @@ pub const VERSION: RuntimeVersion = RuntimeVersion {
     /// Nodes with different spec_version CANNOT sync with each other.
     /// A node with lower spec_version will refuse blocks from higher.
     /// Tolerance: ±4 versions (396–404 will still sync with warning).
-    spec_version: 413,
+    /// v414: Staking (0x0800) + Session (0x0801) EVM precompiles, 14-day unbonding (56 eras),
+    /// HistoryDepth 112 eras (28d), and adaptive 0.0001 -> 2.0 TKS/block rewards (50% target).
+    spec_version: 414,
     /// Bump when node implementation changes but state transition is same
     impl_version: 1,
     apis: RUNTIME_API_VERSIONS,
@@ -413,10 +420,10 @@ impl pallet_session::historical::Config for Runtime {
 
 parameter_types! {
     pub const SessionsPerEra: SessionIndex = 1;
-    pub const BondingDuration: u32 = 28 * 4; // 28 days × 4 eras/day = 112 eras
-    pub const SlashDeferDuration: u32 = 27 * 4; // 27 days
+    pub const BondingDuration: u32 = 14 * 4;    // 14 days × 4 eras/day = 56 eras
+    pub const SlashDeferDuration: u32 = 13 * 4; // 13 days × 4 eras/day = 52 eras (< BondingDuration)
     pub const MaxNominations: u32 = 16;
-    pub const HistoryDepth: u32 = 84; // ~21 days at 6-hour eras
+    pub const HistoryDepth: u32 = 28 * 4;       // 28 days × 4 eras/day = 112 eras (payout buffer)
     pub const OffendingValidatorsThreshold: Perbill = Perbill::from_percent(17);
     /// Minimum TKS a user must bond to become a validator.
     /// Enforced on-chain by pallet-staking — cannot be bypassed.
@@ -427,20 +434,51 @@ parameter_types! {
     pub const MaxValidatorCount: u32 = 500;
 }
 
-/// Simple era payout: ~15 TKS per block.
+/// Adaptive block reward bounds (1s blocks = 31,536,000 blocks/year).
+pub const MIN_BLOCK_REWARD: Balance = TKS / 10_000; // 0.0001 TKS/block (3,153.6 TKS/yr)
+pub const MAX_BLOCK_REWARD: Balance = 2 * TKS;      // 2.0 TKS/block (63,072,000 TKS/yr, ~6.31% on 1B)
+/// Target staking ratio: 50% of total issuance (linear ramp 0% -> 50%, clamped above 50%).
+pub const TARGET_STAKED_BPS: u128 = 5_000;
+
+/// Compute the adaptive per-block staking reward in base units (`10^-18` TKS).
+/// Pure `no_std` integer math using `sp_core::U256` (zero overflow, zero floats).
+pub fn adaptive_block_reward(total_staked: Balance, total_issuance: Balance) -> Balance {
+    if total_issuance == 0 || total_staked == 0 {
+        return MIN_BLOCK_REWARD;
+    }
+    let issuance_u256 = sp_core::U256::from(total_issuance);
+    let target_staked = issuance_u256.saturating_mul(sp_core::U256::from(TARGET_STAKED_BPS))
+        / sp_core::U256::from(10_000u64);
+    let staked_u256 = sp_core::U256::from(total_staked);
+    if target_staked.is_zero() || staked_u256 >= target_staked {
+        return MAX_BLOCK_REWARD;
+    }
+    let span = sp_core::U256::from(MAX_BLOCK_REWARD.saturating_sub(MIN_BLOCK_REWARD));
+    let bonus = span.saturating_mul(staked_u256) / target_staked;
+    MIN_BLOCK_REWARD.saturating_add(bonus.low_u128())
+}
+
+/// Adaptive era payout: 0.0001 -> 2.0 TKS/block scaled by `total_staked / total_issuance`
+/// (linear up to 50% staked, clamped at 2.0 TKS/block above 50%).
 /// 80% to stakers, 20% to treasury.
 pub struct TksEraPayout;
 impl pallet_staking::EraPayout<Balance> for TksEraPayout {
     fn era_payout(
-        _total_staked: Balance,
-        _total_issuance: Balance,
+        total_staked: Balance,
+        total_issuance: Balance,
         era_duration_millis: u64,
     ) -> (Balance, Balance) {
         let blocks_in_era = era_duration_millis / (MILLISECS_PER_BLOCK as u64);
-        let per_block_reward = 15 * TKS;
-        let total_reward = per_block_reward * (blocks_in_era as u128);
-        let staker_payout = total_reward * 80 / 100;
-        let treasury_payout = total_reward - staker_payout;
+        let per_block_reward = adaptive_block_reward(total_staked, total_issuance);
+        let total_reward_u256 = sp_core::U256::from(per_block_reward)
+            .saturating_mul(sp_core::U256::from(blocks_in_era));
+        let total_reward = core::cmp::min(total_reward_u256, sp_core::U256::from(u128::MAX))
+            .low_u128();
+        let staker_payout = sp_core::U256::from(total_reward)
+            .saturating_mul(sp_core::U256::from(80u64))
+            / sp_core::U256::from(100u64);
+        let staker_payout = staker_payout.low_u128();
+        let treasury_payout = total_reward.saturating_sub(staker_payout);
         (staker_payout, treasury_payout)
     }
 }

@@ -1,0 +1,212 @@
+[
+  {
+    "type": "function",
+    "name": "bond",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "value", "type": "uint256" },
+      { "name": "payeeKind", "type": "uint8" },
+      { "name": "payeeAccount", "type": "address" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "bondExtra",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "maxAdditional", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "unbond",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "value", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "rebond",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "value", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "withdrawUnbonded",
+    "stateMutability": "nonpayable",
+    "inputs": [],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "validate",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "commissionPerbill", "type": "uint32" },
+      { "name": "blocked", "type": "bool" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "nominate",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "targets", "type": "address[]" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "chill",
+    "stateMutability": "nonpayable",
+    "inputs": [],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "setPayee",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "payeeKind", "type": "uint8" },
+      { "name": "payeeAccount", "type": "address" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "payoutStakers",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "validator", "type": "address" },
+      { "name": "era", "type": "uint32" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "minValidatorBond",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "minNominatorBond",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "bondingDuration",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint32" }]
+  },
+  {
+    "type": "function",
+    "name": "historyDepth",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint32" }]
+  },
+  {
+    "type": "function",
+    "name": "validatorCount",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint32" }]
+  },
+  {
+    "type": "function",
+    "name": "currentEra",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint32" }]
+  },
+  {
+    "type": "function",
+    "name": "activeEra",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      { "name": "index", "type": "uint32" },
+      { "name": "startMs", "type": "uint64" }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "eraTotalStake",
+    "stateMutability": "view",
+    "inputs": [{ "name": "era", "type": "uint32" }],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "estimatedBlockReward",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "ledger",
+    "stateMutability": "view",
+    "inputs": [{ "name": "account", "type": "address" }],
+    "outputs": [
+      { "name": "exists", "type": "bool" },
+      { "name": "total", "type": "uint256" },
+      { "name": "active", "type": "uint256" }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "unlockingChunks",
+    "stateMutability": "view",
+    "inputs": [{ "name": "account", "type": "address" }],
+    "outputs": [
+      { "name": "values", "type": "uint256[]" },
+      { "name": "eras", "type": "uint32[]" }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "payee",
+    "stateMutability": "view",
+    "inputs": [{ "name": "account", "type": "address" }],
+    "outputs": [
+      { "name": "exists", "type": "bool" },
+      { "name": "kind", "type": "uint8" },
+      { "name": "payeeAccount", "type": "address" }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "validators",
+    "stateMutability": "view",
+    "inputs": [{ "name": "account", "type": "address" }],
+    "outputs": [
+      { "name": "isValidator", "type": "bool" },
+      { "name": "commissionPerbill", "type": "uint32" },
+      { "name": "blocked", "type": "bool" }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "nominators",
+    "stateMutability": "view",
+    "inputs": [{ "name": "account", "type": "address" }],
+    "outputs": [
+      { "name": "isNominator", "type": "bool" },
+      { "name": "targets", "type": "address[]" },
+      { "name": "submittedIn", "type": "uint32" }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "activeValidators",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address[]" }]
+  }
+]

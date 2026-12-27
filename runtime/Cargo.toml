@@ -80,6 +80,9 @@ pallet-shard-registry = { workspace = true }
 pallet-hyperswarm-anchor = { workspace = true }
 pallet-adaptive-gas = { workspace = true }
 
+[dev-dependencies]
+sp-io = { workspace = true, features = ["std"] }
+
 [features]
 default = ["std"]
 std = [
