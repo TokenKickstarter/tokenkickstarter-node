@@ -68,8 +68,12 @@ where
             a if a == hash(1024) => Some(Sha3FIPS256::<R, ()>::execute(handle)),
             a if a == hash(1025) => Some(ECRecoverPublicKey::execute(handle)),
             // TKS native staking & session precompiles
-            a if a == hash(STAKING_PRECOMPILE_ADDRESS) => Some(StakingPrecompile::<R>::execute(handle)),
-            a if a == hash(SESSION_PRECOMPILE_ADDRESS) => Some(SessionPrecompile::<R>::execute(handle)),
+            a if a == hash(STAKING_PRECOMPILE_ADDRESS) => {
+                Some(StakingPrecompile::<R>::execute(handle))
+            }
+            a if a == hash(SESSION_PRECOMPILE_ADDRESS) => {
+                Some(SessionPrecompile::<R>::execute(handle))
+            }
             _ => None,
         }
     }

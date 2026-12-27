@@ -41,9 +41,8 @@ impl<R> Precompile for SessionPrecompile<R>
 where
     R: pallet_evm::Config<AccountProvider = pallet_evm::FrameSystemAccountProvider<R>>
         + pallet_session::Config<ValidatorId = <R as frame_system::Config>::AccountId>,
-    R::RuntimeCall: Dispatchable<PostInfo = PostDispatchInfo>
-        + GetDispatchInfo
-        + From<pallet_session::Call<R>>,
+    R::RuntimeCall:
+        Dispatchable<PostInfo = PostDispatchInfo> + GetDispatchInfo + From<pallet_session::Call<R>>,
     <R::RuntimeCall as Dispatchable>::RuntimeOrigin: From<Option<pallet_evm::AccountIdOf<R>>>,
 {
     fn execute(handle: &mut impl PrecompileHandle) -> PrecompileResult {

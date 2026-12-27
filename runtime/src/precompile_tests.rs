@@ -15,9 +15,9 @@ use fp_evm::{
     Context, ExitError, ExitReason, ExitRevert, ExitSucceed, PrecompileFailure, PrecompileHandle,
     PrecompileSet, Transfer,
 };
-use sp_runtime::BuildStorage;
 use pallet_staking::EraPayout;
 use sp_core::{H160, H256, U256};
+use sp_runtime::BuildStorage;
 
 const STAKING_ADDR: H160 = H160([
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x08, 0x00,
@@ -81,7 +81,10 @@ impl PrecompileHandle for TestHandle {
         _is_static: bool,
         _context: &Context,
     ) -> (ExitReason, Vec<u8>) {
-        (ExitReason::Error(ExitError::Other("unexpected subcall".into())), vec![])
+        (
+            ExitReason::Error(ExitError::Other("unexpected subcall".into())),
+            vec![],
+        )
     }
 
     fn record_cost(&mut self, cost: u64) -> Result<(), ExitError> {
@@ -265,7 +268,10 @@ fn selectors_match_keccak256() {
     assert_eq!(st::NOMINATE, selector("nominate(address[])"));
     assert_eq!(st::CHILL, selector("chill()"));
     assert_eq!(st::SET_PAYEE, selector("setPayee(uint8,address)"));
-    assert_eq!(st::PAYOUT_STAKERS, selector("payoutStakers(address,uint32)"));
+    assert_eq!(
+        st::PAYOUT_STAKERS,
+        selector("payoutStakers(address,uint32)")
+    );
 
     assert_eq!(st::MIN_VALIDATOR_BOND, selector("minValidatorBond()"));
     assert_eq!(st::MIN_NOMINATOR_BOND, selector("minNominatorBond()"));
@@ -275,7 +281,10 @@ fn selectors_match_keccak256() {
     assert_eq!(st::CURRENT_ERA, selector("currentEra()"));
     assert_eq!(st::ACTIVE_ERA, selector("activeEra()"));
     assert_eq!(st::ERA_TOTAL_STAKE, selector("eraTotalStake(uint32)"));
-    assert_eq!(st::ESTIMATED_BLOCK_REWARD, selector("estimatedBlockReward()"));
+    assert_eq!(
+        st::ESTIMATED_BLOCK_REWARD,
+        selector("estimatedBlockReward()")
+    );
     assert_eq!(st::LEDGER, selector("ledger(address)"));
     assert_eq!(st::UNLOCKING_CHUNKS, selector("unlockingChunks(address)"));
     assert_eq!(st::PAYEE, selector("payee(address)"));
@@ -283,9 +292,18 @@ fn selectors_match_keccak256() {
     assert_eq!(st::NOMINATORS, selector("nominators(address)"));
     assert_eq!(st::ACTIVE_VALIDATORS, selector("activeValidators()"));
 
-    assert_eq!(session_precompile::selectors::SET_KEYS, selector("setKeys(bytes,bytes)"));
-    assert_eq!(session_precompile::selectors::PURGE_KEYS, selector("purgeKeys()"));
-    assert_eq!(session_precompile::selectors::NEXT_KEYS, selector("nextKeys(address)"));
+    assert_eq!(
+        session_precompile::selectors::SET_KEYS,
+        selector("setKeys(bytes,bytes)")
+    );
+    assert_eq!(
+        session_precompile::selectors::PURGE_KEYS,
+        selector("purgeKeys()")
+    );
+    assert_eq!(
+        session_precompile::selectors::NEXT_KEYS,
+        selector("nextKeys(address)")
+    );
     assert_eq!(ERROR_STRING_SELECTOR, selector("Error(string)"));
 }
 
@@ -312,7 +330,10 @@ fn adaptive_block_reward_curve_and_safety() {
 
     // 0.02% staked (200K TKS) -> ~0.0009 TKS/block
     let r_002 = adaptive_block_reward(200_000 * TKS, supply);
-    assert!(r_002 > MIN_BLOCK_REWARD && r_002 < TKS / 1_000, "r_002={r_002}");
+    assert!(
+        r_002 > MIN_BLOCK_REWARD && r_002 < TKS / 1_000,
+        "r_002={r_002}"
+    );
 
     // 25% staked (half of 50% target) -> midpoint (~1.00005 TKS/block)
     let r_25 = adaptive_block_reward(250_000_000 * TKS, supply);
@@ -320,18 +341,24 @@ fn adaptive_block_reward_curve_and_safety() {
     assert!(r_25.abs_diff(mid) <= 1, "r_25={r_25} mid={mid}");
 
     // 50% and 75% staked -> clamped at 2.0 TKS/block
-    assert_eq!(adaptive_block_reward(500_000_000 * TKS, supply), MAX_BLOCK_REWARD);
-    assert_eq!(adaptive_block_reward(750_000_000 * TKS, supply), MAX_BLOCK_REWARD);
+    assert_eq!(
+        adaptive_block_reward(500_000_000 * TKS, supply),
+        MAX_BLOCK_REWARD
+    );
+    assert_eq!(
+        adaptive_block_reward(750_000_000 * TKS, supply),
+        MAX_BLOCK_REWARD
+    );
 
     // Extreme values must never overflow
-    assert_eq!(adaptive_block_reward(u128::MAX, u128::MAX), MAX_BLOCK_REWARD);
+    assert_eq!(
+        adaptive_block_reward(u128::MAX, u128::MAX),
+        MAX_BLOCK_REWARD
+    );
 
     // 6-hour era = 21,600 blocks at 2.0 TKS/block -> 43,200 TKS (80/20 split)
-    let (stakers, treasury) = TksEraPayout::era_payout(
-        500_000_000 * TKS,
-        supply,
-        6 * 60 * 60 * 1_000,
-    );
+    let (stakers, treasury) =
+        TksEraPayout::era_payout(500_000_000 * TKS, supply, 6 * 60 * 60 * 1_000);
     assert_eq!(stakers + treasury, 43_200 * TKS);
     assert_eq!(stakers, 34_560 * TKS);
     assert_eq!(treasury, 8_640 * TKS);
@@ -352,7 +379,10 @@ fn rejects_nonzero_value_staticcall_and_delegatecall() {
             encode_call(staking_precompile::selectors::MIN_VALIDATOR_BOND, &[]),
         )
         .with_value(U256::from(1));
-        assert_eq!(decode_revert_string(exec(&mut h).unwrap_err()), "msg.value must be zero");
+        assert_eq!(
+            decode_revert_string(exec(&mut h).unwrap_err()),
+            "msg.value must be zero"
+        );
 
         let mut h = TestHandle::new(
             SESSION_ADDR,
@@ -360,7 +390,10 @@ fn rejects_nonzero_value_staticcall_and_delegatecall() {
             encode_call(session_precompile::selectors::PURGE_KEYS, &[]),
         )
         .with_value(U256::from(1));
-        assert_eq!(decode_revert_string(exec(&mut h).unwrap_err()), "msg.value must be zero");
+        assert_eq!(
+            decode_revert_string(exec(&mut h).unwrap_err()),
+            "msg.value must be zero"
+        );
 
         // staticcall rejected on mutating calls
         let mut h = TestHandle::new(
@@ -369,7 +402,10 @@ fn rejects_nonzero_value_staticcall_and_delegatecall() {
             encode_call(staking_precompile::selectors::CHILL, &[]),
         )
         .with_static(true);
-        assert_eq!(decode_revert_string(exec(&mut h).unwrap_err()), "staticcall not allowed");
+        assert_eq!(
+            decode_revert_string(exec(&mut h).unwrap_err()),
+            "staticcall not allowed"
+        );
 
         let mut h = TestHandle::new(
             SESSION_ADDR,
@@ -377,7 +413,10 @@ fn rejects_nonzero_value_staticcall_and_delegatecall() {
             encode_call(session_precompile::selectors::PURGE_KEYS, &[]),
         )
         .with_static(true);
-        assert_eq!(decode_revert_string(exec(&mut h).unwrap_err()), "staticcall not allowed");
+        assert_eq!(
+            decode_revert_string(exec(&mut h).unwrap_err()),
+            "staticcall not allowed"
+        );
 
         // delegatecall rejected on mutating calls
         let mut h = TestHandle::new(
@@ -386,7 +425,10 @@ fn rejects_nonzero_value_staticcall_and_delegatecall() {
             encode_call(staking_precompile::selectors::CHILL, &[]),
         )
         .with_delegate(BOB);
-        assert_eq!(decode_revert_string(exec(&mut h).unwrap_err()), "delegatecall not allowed");
+        assert_eq!(
+            decode_revert_string(exec(&mut h).unwrap_err()),
+            "delegatecall not allowed"
+        );
 
         // staticcall allowed on read-only view
         let mut h = TestHandle::new(
@@ -659,7 +701,10 @@ fn staking_precompile_full_lifecycle_and_views() {
         let mut h = TestHandle::new(
             STAKING_ADDR,
             CHARLIE,
-            encode_call(staking_precompile::selectors::UNLOCKING_CHUNKS, &charlie_arg),
+            encode_call(
+                staking_precompile::selectors::UNLOCKING_CHUNKS,
+                &charlie_arg,
+            ),
         );
         let out = exec(&mut h).unwrap().output;
         assert_eq!(read_u32_word(&out, 64), 1);
@@ -717,21 +762,30 @@ fn staking_precompile_full_lifecycle_and_views() {
             ALICE,
             encode_call(staking_precompile::selectors::MIN_VALIDATOR_BOND, &[]),
         );
-        assert_eq!(read_u128_word(&exec(&mut h).unwrap().output, 0), 100_000 * TKS);
+        assert_eq!(
+            read_u128_word(&exec(&mut h).unwrap().output, 0),
+            100_000 * TKS
+        );
 
         let mut h = TestHandle::new(
             STAKING_ADDR,
             ALICE,
             encode_call(staking_precompile::selectors::MIN_NOMINATOR_BOND, &[]),
         );
-        assert_eq!(read_u128_word(&exec(&mut h).unwrap().output, 0), 1_000 * TKS);
+        assert_eq!(
+            read_u128_word(&exec(&mut h).unwrap().output, 0),
+            1_000 * TKS
+        );
 
         let mut h = TestHandle::new(
             STAKING_ADDR,
             ALICE,
             encode_call(staking_precompile::selectors::ESTIMATED_BLOCK_REWARD, &[]),
         );
-        assert_eq!(read_u128_word(&exec(&mut h).unwrap().output, 0), MIN_BLOCK_REWARD);
+        assert_eq!(
+            read_u128_word(&exec(&mut h).unwrap().output, 0),
+            MIN_BLOCK_REWARD
+        );
 
         let mut h = TestHandle::new(
             STAKING_ADDR,
@@ -742,7 +796,10 @@ fn staking_precompile_full_lifecycle_and_views() {
         assert_eq!(read_u32_word(&out, 0), 1);
 
         // activeValidators() view returns seeded session validators
-        pallet_session::Validators::<Runtime>::put(vec![AccountId::from(ALICE), AccountId::from(BOB)]);
+        pallet_session::Validators::<Runtime>::put(vec![
+            AccountId::from(ALICE),
+            AccountId::from(BOB),
+        ]);
         let mut h = TestHandle::new(
             STAKING_ADDR,
             ALICE,

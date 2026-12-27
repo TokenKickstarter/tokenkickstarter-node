@@ -20,11 +20,11 @@ extern crate alloc;
 
 mod adaptive_gas_on_charge;
 mod precompile_abi;
+#[cfg(test)]
+mod precompile_tests;
 mod precompiles;
 mod session_precompile;
 mod staking_precompile;
-#[cfg(test)]
-mod precompile_tests;
 use adaptive_gas_on_charge::AdaptiveGasOnCharge;
 use precompiles::FrontierPrecompiles;
 
@@ -436,7 +436,7 @@ parameter_types! {
 
 /// Adaptive block reward bounds (1s blocks = 31,536,000 blocks/year).
 pub const MIN_BLOCK_REWARD: Balance = TKS / 10_000; // 0.0001 TKS/block (3,153.6 TKS/yr)
-pub const MAX_BLOCK_REWARD: Balance = 2 * TKS;      // 2.0 TKS/block (63,072,000 TKS/yr, ~6.31% on 1B)
+pub const MAX_BLOCK_REWARD: Balance = 2 * TKS; // 2.0 TKS/block (63,072,000 TKS/yr, ~6.31% on 1B)
 /// Target staking ratio: 50% of total issuance (linear ramp 0% -> 50%, clamped above 50%).
 pub const TARGET_STAKED_BPS: u128 = 5_000;
 
@@ -472,8 +472,8 @@ impl pallet_staking::EraPayout<Balance> for TksEraPayout {
         let per_block_reward = adaptive_block_reward(total_staked, total_issuance);
         let total_reward_u256 = sp_core::U256::from(per_block_reward)
             .saturating_mul(sp_core::U256::from(blocks_in_era));
-        let total_reward = core::cmp::min(total_reward_u256, sp_core::U256::from(u128::MAX))
-            .low_u128();
+        let total_reward =
+            core::cmp::min(total_reward_u256, sp_core::U256::from(u128::MAX)).low_u128();
         let staker_payout = sp_core::U256::from(total_reward)
             .saturating_mul(sp_core::U256::from(80u64))
             / sp_core::U256::from(100u64);

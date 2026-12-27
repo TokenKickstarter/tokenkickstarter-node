@@ -68,9 +68,8 @@ where
         + pallet_staking::Config<CurrencyBalance = u128>
         + pallet_session::Config
         + pallet_balances::Config<Balance = u128>,
-    R::RuntimeCall: Dispatchable<PostInfo = PostDispatchInfo>
-        + GetDispatchInfo
-        + From<pallet_staking::Call<R>>,
+    R::RuntimeCall:
+        Dispatchable<PostInfo = PostDispatchInfo> + GetDispatchInfo + From<pallet_staking::Call<R>>,
     <R::RuntimeCall as Dispatchable>::RuntimeOrigin: From<Option<pallet_evm::AccountIdOf<R>>>,
     <R as frame_system::Config>::AccountId: Into<H160> + Clone,
     <R as pallet_session::Config>::ValidatorId: Into<H160> + Clone,
@@ -225,7 +224,10 @@ where
             selectors::CURRENT_ERA => {
                 handle.record_cost(VIEW_BASE_GAS)?;
                 let mut out = Vec::with_capacity(32);
-                push_u32(&mut out, pallet_staking::CurrentEra::<R>::get().unwrap_or(0));
+                push_u32(
+                    &mut out,
+                    pallet_staking::CurrentEra::<R>::get().unwrap_or(0),
+                );
                 Ok(succeed(out))
             }
             selectors::ACTIVE_ERA => {
@@ -370,15 +372,11 @@ where
                 let addr = read_h160(args, 0)?;
                 handle.record_cost(VIEW_BASE_GAS)?;
                 let acct = <R as pallet_evm::Config>::AddressMapping::into_account_id(addr);
-                let (is_nom, targets, submitted_in) = match pallet_staking::Nominators::<R>::get(&acct)
-                {
-                    Some(nom) => (
-                        true,
-                        nom.targets.into_inner(),
-                        nom.submitted_in,
-                    ),
-                    None => (false, Vec::new(), 0),
-                };
+                let (is_nom, targets, submitted_in) =
+                    match pallet_staking::Nominators::<R>::get(&acct) {
+                        Some(nom) => (true, nom.targets.into_inner(), nom.submitted_in),
+                        None => (false, Vec::new(), 0),
+                    };
                 handle.record_cost(VIEW_PER_ITEM_GAS.saturating_mul(targets.len() as u64))?;
                 // Return (bool isNominator, address[] targets, uint32 submittedIn)
                 let mut out = Vec::with_capacity(128 + targets.len() * 32);
@@ -403,7 +401,9 @@ where
     }
 }
 
-fn decode_payee<R: pallet_evm::Config<AccountProvider = pallet_evm::FrameSystemAccountProvider<R>>>(
+fn decode_payee<
+    R: pallet_evm::Config<AccountProvider = pallet_evm::FrameSystemAccountProvider<R>>,
+>(
     kind: u8,
     account: H160,
 ) -> Result<RewardDestination<<R as frame_system::Config>::AccountId>, PrecompileFailure> {
